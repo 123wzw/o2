@@ -1,0 +1,29 @@
+gateway_id: "edge-gateway-arm-001"
+
+mqtt:
+  broker: "tcp://localhost:1883"
+  client_id: "edge-gateway-subscriber"
+  topic: "sensors/telemetry"
+  qos: 1
+  username: ""
+  password: ""
+
+grpc:
+  server_address: "localhost:50051"
+  use_tls: false
+  cert_file: ""
+
+window:
+  duration: "1m"
+  slide_interval: "10s"
+
+sensors:
+  - sensor_id: "sensor-0000"
+    device_id: "device-000"
+    location: "zone-a"
+  - sensor_id: "sensor-0001"
+    device_id: "device-000"
+    location: "zone-a"
+  - sensor_id: "sensor-0002"
+    device_id: "device-001"
+    location: "zone-b"

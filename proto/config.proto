@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package telemetry;
+
+option go_package = "edge-gateway/internal/grpc/proto;telemetry";
+
+service ConfigService {
+  rpc PushConfig(PushConfigRequest) returns (PushConfigResponse);
+  rpc PullConfig(PullConfigRequest) returns (PullConfigResponse);
+  rpc ListConfigs(ListConfigsRequest) returns (ListConfigsResponse);
+  rpc RollbackConfig(RollbackConfigRequest) returns (RollbackConfigResponse);
+  rpc GetConfigStatus(GetConfigStatusRequest) returns (GetConfigStatusResponse);
+  rpc ValidateConfig(ValidateConfigRequest) returns (ValidateConfigResponse);
+
+  rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
+  rpc AppendEntries(AppendEntriesRequest) returns (AppendEntriesResponse);
+}
+
+message MQTTConfig {
+  string broker = 1;
+  string client_id = 2;
+  string topic = 3;
+  uint32 qos = 4;
+  string username = 5;
+  string password = 6;
+}
+
+message GRPCConfig {
+  string server_address = 1;
+  bool use_tls = 2;
+  string cert_file = 3;
+}
+
+message WindowConfig {
+  int64 duration_ms = 1;
+  int64 slide_interval_ms = 2;
+}
+
+message SensorConfig {
+  string sensor_id = 1;
+  string device_id = 2;
+  string location = 3;
+}
+
+message GatewayConfig {
+  string gateway_id = 1;
+  MQTTConfig mqtt = 2;
+  GRPCConfig grpc = 3;
+  WindowConfig window = 4;
+  repeated SensorConfig sensors = 5;
+}
+
+message VersionedConfig {
+  uint64 version = 1;
+  GatewayConfig config = 2;
+  int64 timestamp = 3;
+  string status = 4;
+  string checksum = 5;
+  string applied_by = 6;
+  string description = 7;
+}
+
+message PushConfigRequest {
+  string source = 1;
+  GatewayConfig config = 2;
+  string description = 3;
+  bool dry_run = 4;
+}
+
+message PushConfigResponse {
+  bool success = 1;
+  string message = 2;
+  uint64 version = 3;
+  string status = 4;
+}
+
+message PullConfigRequest {
+  uint64 version = 1;
+}
+
+message PullConfigResponse {
+  bool success = 1;
+  VersionedConfig config = 2;
+}
+
+message ListConfigsRequest {
+  uint32 limit = 1;
+}
+
+message ListConfigsResponse {
+  repeated VersionedConfig configs = 1;
+  uint64 current_version = 2;
+}
+
+message RollbackConfigRequest {
+  uint64 target_version = 1;
+}
+
+message RollbackConfigResponse {
+  bool success = 1;
+  string message = 2;
+  uint64 new_version = 3;
+}
+
+message GetConfigStatusRequest {}
+
+message GetConfigStatusResponse {
+  uint64 current_version = 1;
+  string current_status = 2;
+  int64 last_applied = 3;
+  bool healthy = 4;
+  string raft_state = 5;
+  uint64 raft_term = 6;
+}
+
+message ValidateConfigRequest {
+  GatewayConfig config = 1;
+}
+
+message ValidateConfigResponse {
+  bool valid = 1;
+  repeated string errors = 2;
+}
+
+message RequestVoteRequest {
+  uint64 term = 1;
+  string candidate_id = 2;
+  uint64 last_log_index = 3;
+  uint64 last_log_term = 4;
+}
+
+message RequestVoteResponse {
+  uint64 term = 1;
+  bool vote_granted = 2;
+}
+
+message LogEntry {
+  uint64 term = 1;
+  uint64 index = 2;
+  string type = 3;
+  bytes command = 4;
+}
+
+message AppendEntriesRequest {
+  uint64 term = 1;
+  string leader_id = 2;
+  uint64 prev_log_index = 3;
+  uint64 prev_log_term = 4;
+  repeated LogEntry entries = 5;
+  uint64 leader_commit = 6;
+}
+
+message AppendEntriesResponse {
+  uint64 term = 1;
+  bool success = 2;
+  uint64 last_log_index = 3;
+}

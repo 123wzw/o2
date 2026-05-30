@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package telemetry;
+
+option go_package = "edge-gateway/internal/grpc/proto;telemetry";
+
+service TelemetryService {
+  rpc SendAggregatedData(AggregatedDataRequest) returns (AggregatedDataResponse);
+  rpc StreamAggregatedData(stream AggregatedDataRequest) returns (StreamResponse);
+}
+
+message SensorData {
+  string sensor_id = 1;
+  string metric_type = 2;
+  double value = 3;
+  int64 timestamp = 4;
+  string device_id = 5;
+}
+
+message AggregatedMetric {
+  string metric_type = 1;
+  double average = 2;
+  double max = 3;
+  double min = 4;
+  double sum = 5;
+  int64 count = 6;
+  int64 window_start = 7;
+  int64 window_end = 8;
+}
+
+message AggregatedDataRequest {
+  string gateway_id = 1;
+  string sensor_id = 2;
+  string device_id = 3;
+  repeated AggregatedMetric metrics = 4;
+  int64 timestamp = 5;
+}
+
+message AggregatedDataResponse {
+  bool success = 1;
+  string message = 2;
+  int64 received_timestamp = 3;
+}
+
+message StreamResponse {
+  int64 processed_count = 1;
+  string status = 2;
+}
